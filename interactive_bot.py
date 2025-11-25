@@ -42,6 +42,16 @@ CHART_OPTIONS = {
         "FTSE100": {"symbol": "^FTSE", "market": "stock", "name": "FTSE 100"},
         "S&P500": {"symbol": "^GSPC", "market": "stock", "name": "S&P 500"},
         "NASDAQ": {"symbol": "^IXIC", "market": "stock", "name": "NASDAQ"},
+    },
+    "commodities": {
+        "GOLD": {"symbol": "GC=F", "market": "commodity", "name": "Gold Futures"},
+        "SILVER": {"symbol": "SI=F", "market": "commodity", "name": "Silver Futures"},
+        "CRUDE_OIL": {"symbol": "CL=F", "market": "commodity", "name": "Crude Oil (WTI)"},
+        "BRENT_OIL": {"symbol": "BZ=F", "market": "commodity", "name": "Brent Crude Oil"},
+        "NATURAL_GAS": {"symbol": "NG=F", "market": "commodity", "name": "Natural Gas"},
+        "COPPER": {"symbol": "HG=F", "market": "commodity", "name": "Copper Futures"},
+        "PLATINUM": {"symbol": "PL=F", "market": "commodity", "name": "Platinum Futures"},
+        "PALLADIUM": {"symbol": "PA=F", "market": "commodity", "name": "Palladium Futures"},
     }
 }
 
@@ -233,6 +243,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("💰 Cryptocurrencies", callback_data="cat_crypto")],
             [InlineKeyboardButton("🇮🇳 Indian Stocks", callback_data="cat_stocks")],
             [InlineKeyboardButton("📈 Indices", callback_data="cat_indices")],
+            [InlineKeyboardButton("🥇 Commodities", callback_data="cat_commodities")],
             [InlineKeyboardButton("✏️ Enter Custom Symbol", callback_data="custom_symbol")],
             [InlineKeyboardButton("« Back", callback_data="main_menu")],
         ]
@@ -259,7 +270,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "• 🇮🇳 India BSE: `INFY.BO`\n"
             "• 🇺🇸 US Stocks: `AAPL`, `TSLA`, `MSFT`\n"
             "• 🇬🇧 UK Stocks: `SHEL.L`, `BP.L`\n"
-            "• Indices: `^NSEI`, `^FTSE`, `^GSPC`\n\n"
+            "• Indices: `^NSEI`, `^FTSE`, `^GSPC`\n"
+            "• Commodities: `GC=F`, `CL=F`, `SI=F`\n\n"
             "Click 'Country Codes Help' to see all countries!\n\n"
             "Send the symbol as a text message:",
             reply_markup=reply_markup,
@@ -299,7 +311,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "💰 *Crypto*\n"
             "• No suffix (e.g., `BTCUSDT`)\n\n"
             "📈 *Indices*\n"
-            "• `^` prefix (e.g., `^NSEI`, `^DJI`)"
+            "• `^` prefix (e.g., `^NSEI`, `^DJI`)\n\n"
+            "🥇 *Commodities*\n"
+            "• `=F` suffix for futures\n"
+            "• Examples: `GC=F` (Gold), `CL=F` (Crude Oil), `SI=F` (Silver)"
         )
         await query.edit_message_text(
             help_text,
@@ -432,7 +447,9 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
     bot_state["awaiting_custom_symbol"] = False
     
     # Detect market type based on symbol format
-    if ".NS" in symbol or ".BO" in symbol or symbol.startswith("^") or ".L" in symbol or ".DE" in symbol or ".T" in symbol or ".TO" in symbol or ".AX" in symbol or ".PA" in symbol or ".HK" in symbol or ".SS" in symbol or ".KS" in symbol or ".KQ" in symbol or ".SA" in symbol:
+    if "=F" in symbol:
+        market_type = "commodity"
+    elif ".NS" in symbol or ".BO" in symbol or symbol.startswith("^") or ".L" in symbol or ".DE" in symbol or ".T" in symbol or ".TO" in symbol or ".AX" in symbol or ".PA" in symbol or ".HK" in symbol or ".SS" in symbol or ".KS" in symbol or ".KQ" in symbol or ".SA" in symbol:
         market_type = "stock"
     elif any(symbol.endswith(suffix) for suffix in ["USDT", "BUSD", "BTC", "ETH", "BNB", "USDC", "DAI"]):
         market_type = "crypto"

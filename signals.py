@@ -18,7 +18,9 @@ def fetch_ohlcv(symbol=SYMBOL, interval=INTERVAL, limit=CANDLES_LIMIT, market_ty
     """
     # Auto-detect market type if not specified
     if market_type is None:
-        if ".NS" in symbol or ".BO" in symbol or symbol.startswith("^") or ".L" in symbol or ".DE" in symbol or ".T" in symbol or ".TO" in symbol or ".AX" in symbol or ".PA" in symbol or ".HK" in symbol or ".SS" in symbol or ".KS" in symbol or ".KQ" in symbol or ".SA" in symbol:
+        if "=F" in symbol:
+            market_type = "commodity"
+        elif ".NS" in symbol or ".BO" in symbol or symbol.startswith("^") or ".L" in symbol or ".DE" in symbol or ".T" in symbol or ".TO" in symbol or ".AX" in symbol or ".PA" in symbol or ".HK" in symbol or ".SS" in symbol or ".KS" in symbol or ".KQ" in symbol or ".SA" in symbol:
             market_type = "stock"
         else:
             # Check if it looks like a crypto pair (ends with USDT, BUSD, BTC, ETH, etc.)
@@ -29,7 +31,7 @@ def fetch_ohlcv(symbol=SYMBOL, interval=INTERVAL, limit=CANDLES_LIMIT, market_ty
                 # Default to using global MARKET_TYPE
                 market_type = MARKET_TYPE
     
-    if market_type == "stock":
+    if market_type in ["stock", "commodity"]:
         return fetch_stock_data(symbol, interval, limit)
     else:
         return fetch_crypto_data(symbol, interval, limit)
@@ -53,9 +55,9 @@ def fetch_crypto_data(symbol, interval, limit) -> pd.DataFrame:
     
 
 def fetch_stock_data(symbol, interval, limit) -> pd.DataFrame:
-    """Fetch stock data from Yahoo Finance"""
+    """Fetch stock/commodity data from Yahoo Finance"""
     import yfinance as yf
-    
+
     # Map interval format: 1m, 5m, 15m, 1h, 1d
     yf_interval = interval
     
