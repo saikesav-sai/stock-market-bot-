@@ -252,6 +252,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup = InlineKeyboardMarkup(keyboard)
         await query.edit_message_text(
             "✏️ *Enter Custom Symbol*\n\n"
+            "Remember to use Yahoo Finance format for stocks!\n\n"
             "Examples:\n"
             "• Crypto: `BTCUSDT`, `ETHUSDT`\n"
             "• 🇮🇳 India NSE: `INFY.NS`, `TCS.NS`\n"
