@@ -1,0 +1,17 @@
+#/etc/systemd/system/market.service
+
+[Unit]
+Description=Market Bot (Standard) - Telegram alerts
+After=network.target
+
+[Service]
+Type=simple
+User=kintokan_server
+WorkingDirectory=/home/kintokan_server/market-bot
+ExecStart=/usr/bin/python3 /home/kintokan_server/market-bot/bot.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
